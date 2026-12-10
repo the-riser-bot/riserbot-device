@@ -1,58 +1,60 @@
 # riserbot-device
 
-開發用、放在 Pi 上執行的腳本。這裡不編譯程式；編譯與部署用 `riserbot-backend`、`riserbot-frontend` 的 `scripts/deploy.sh`。
+English | [繁體中文](README.zh-TW.md)
 
-| 檔案 | 用途 |
+Development scripts for [RiserBot](https://github.com/the-riser-bot/riserbot) that run on the Pi. Nothing is compiled here; build and deploy with `scripts/deploy.sh` in [riserbot-backend](https://github.com/the-riser-bot/riserbot-backend) and [riserbot-frontend](https://github.com/the-riser-bot/riserbot-frontend).
+
+| File | Purpose |
 |---|---|
-| `setup-pi.sh` | 一次性設定 Pi 環境：套件、群組、目錄、Wi-Fi 權限、DSI 螢幕、背光 |
-| `start-pi.sh` | 啟動已經部署好的 `riserbotd` 與 `riserbot-frontend`，任一個結束或按 Ctrl+C 就兩個一起停 |
-| `stop-pi.sh` | 停掉正在執行的 `riserbot-frontend` 與 `riserbotd` |
-| `system/` | `setup-pi.sh` 安裝的 polkit 與 udev 規則 |
+| `setup-pi.sh` | One-time setup of the Pi: packages, groups, directories, Wi-Fi permissions, DSI display, backlight |
+| `start-pi.sh` | Starts the deployed `riserbotd` and `riserbot-frontend`; when either one exits, or on Ctrl+C, both are stopped |
+| `stop-pi.sh` | Stops the running `riserbot-frontend` and `riserbotd` |
+| `system/` | The polkit and udev rules installed by `setup-pi.sh` |
 
-`system/` 裡的規則檔和 `riserbot-backend` 的 `system/` 內容相同，改其中一邊時另一邊要一起改。
+The rule files in `system/` have the same content as those in `system/` of `riserbot-backend`. Change both together.
 
-## 複製到 Pi
-在 PC 上，於 workspace 根目錄執行：
+## Copy to the Pi
+On your PC, in the folder that contains `riserbot-device`:
 
 ```powershell
 scp -r .\riserbot-device pi@riserbot.local:
 ```
 
-## 設定環境
-燒好 Raspberry Pi OS Lite 64-bit（trixie）後執行一次：
+## Set up the environment
+Run once after flashing Raspberry Pi OS Lite 64-bit (trixie):
 
 ```powershell
 ssh -t pi@riserbot.local "bash ~/riserbot-device/setup-pi.sh"
 ```
 
-完成後重開機：
+Then reboot:
 
 ```powershell
 ssh -t pi@riserbot.local "sudo reboot"
 ```
 
-## 啟動
-前提：環境設定完成，兩個 repo 的 `scripts/deploy.sh` 都部署過，Pi 上要有 `~/riserbot/riserbotd` 和 `~/riserbot-frontend/build/riserbot-frontend`。
+## Start
+Before you start: the environment is set up and both repositories have been deployed with `scripts/deploy.sh`, so the Pi has `~/riserbot/riserbotd` and `~/riserbot-frontend/build/riserbot-frontend`.
 
 ```powershell
 ssh -t pi@riserbot.local "bash ~/riserbot-device/start-pi.sh"
 ```
 
-後面的參數會傳給 UI，例如 `bash ~/riserbot-device/start-pi.sh --lang en`。
+Extra arguments are passed to the UI, for example `bash ~/riserbot-device/start-pi.sh --lang en`.
 
-停止：
+Stop:
 
 ```powershell
 ssh pi@riserbot.local "bash ~/riserbot-device/stop-pi.sh"
 ```
 
-路徑不一樣時用環境變數覆寫：
+If your paths differ, override them with environment variables:
 
-| 環境變數 | 預設值 |
+| Variable | Default |
 |---|---|
 | `RB_BACKEND_BIN` | `~/riserbot/riserbotd` |
 | `RB_FRONTEND_BIN` | `~/riserbot-frontend/build/riserbot-frontend` |
 | `RISERBOT_SOCK` | `/run/riserbot/frontend.sock` |
 | `RISERBOT_CONFIG` | `/etc/riserbot/config.json` |
 
-注意：這裡的 socket 與設定檔是正式路徑；`deploy.sh --run` 用的是 `/tmp` 底下的檔案，兩邊的設定不共用。
+Note: these are the production socket and config paths. `deploy.sh --run` uses files under `/tmp`, so the two do not share settings.
